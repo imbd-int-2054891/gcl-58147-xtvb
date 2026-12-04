@@ -916,7 +916,7 @@ header p { font-size: 0.75rem; color: #a8bce8; font-weight: 300; margin-top: 2px
 <header>
   <div class="icon-badge">📋</div>
   <div>
-    <h1>Gerador de Contratos de Locação <span class="versao">v103</span></h1>
+    <h1>Gerador de Contratos de Locação <span class="versao">v105</span></h1>
     <p>Preencha os campos e gere o Excel no formato "Contratos Locação"</p>
   </div>
 </header>
@@ -4552,7 +4552,7 @@ const TABELA_CONCORDANCIA_LCD = {
     "N": "autorizado",
     "O": "autorizada",
     "P": "autorizados",
-    "Q": "autorizados"
+    "Q": "autorizadas"
   },
   "#Lcd_responsabilizará": {
     "N": "responsabilizará",
@@ -5220,6 +5220,14 @@ async function gerarContratoWord() {
         '#Fdr_matrícula': v('imgrt_matricula'),
       } : {}),
       ...concordancia,
+      // Parágrafo Primeiro (benfeitorias): o modelo traz "sem que #Locatário tenha ... benfeitorias
+      // por #Lct_ele realizada" com o verbo/particípio fixos — ajusta aqui a concordância
+      // (vários locatários → "tenham"; "benfeitorias" é sempre plural → "realizadas")
+      'tenha qualquer direito a indenização': (['P', 'Q'].includes(dadosLct.forma) ? 'tenham' : 'tenha') + ' qualquer direito a indenização',
+      'realizada, ou a critério': 'realizadas, ou a critério',
+      // Cláusula 8ª: verbos fixos no modelo ("se o fizer", "sob pena de pagar") — vários locatários → plural
+      'se o fizer antes do término': (['P', 'Q'].includes(dadosLct.forma) ? 'se o fizerem' : 'se o fizer') + ' antes do término',
+      'da data pretendida para tal fim, sob pena de pagar a quantia': 'da data pretendida para tal fim, sob pena de ' + (['P', 'Q'].includes(dadosLct.forma) ? 'pagarem' : 'pagar') + ' a quantia',
       ...dadosGarantia.textosParagrafos,
       '#rodape': `${v('imv_rua')} - ${v('imv_bairro')} - ${v('imv_cidade')} - Código ${v('contractId')}.`,
     };
